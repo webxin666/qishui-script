@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""启动菜单：在仓库根目录运行 python3 run，输入 1、2、3 选择要跑的脚本。
+和 windows启动.bat 是同一个菜单，脚本结束后回到菜单，可以接着选别的。"""
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SCRIPTS = {
+    "1": ("汽水音乐  看广告领 VIP", "qishui_script.py"),
+    "2": ("抖音商城  看广告视频", os.path.join("douyin_store", "script_activity.py")),
+    "3": ("抖音商城  天天拆红包", os.path.join("douyin_store", "script_red.py")),
+}
+
+
+def run_script(script):
+    print(f"启动 {script} ...")
+    # 用跑菜单的同一个 python，在仓库根目录下跑，和 windows启动.bat 一样
+    proc = subprocess.Popen([sys.executable, script], cwd=ROOT)
+    while True:
+        try:
+            proc.wait()
+            return
+        except KeyboardInterrupt:
+            # Ctrl+C 也会发给脚本，脚本自己收尾退出，这里等它退完再回菜单
+            pass
+
+
+def main():
+    while True:
+        print()
+        print("=" * 30)
+        for key, (name, _) in SCRIPTS.items():
+            print(f"  {key}. {name}")
+        print("  q. 退出")
+        print("=" * 30)
+        try:
+            choice = input("请输入 1、2 或 3，然后回车: ").strip().lower()
+        except (KeyboardInterrupt, EOFError):
+            print()
+            return
+        if choice == "q":
+            return
+        if choice not in SCRIPTS:
+            print("输入有误，请输入 1、2 或 3")
+            continue
+        run_script(SCRIPTS[choice][1])
+        print()
+        print("脚本已结束，回到菜单")
+
+
+if __name__ == "__main__":
+    main()

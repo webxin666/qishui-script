@@ -541,6 +541,11 @@ def notify(text, image_path):
     print()
 
 
+def hit_text(kw, line):
+    """命中黑白名单时的日志写法：配置里的关键词，和画面上含这个词的那行字"""
+    return f"关键词「{kw}」，命中的字「{line}」"
+
+
 def match_keywords(keywords, texts):
     """在这个广告出现过的文字里找关键词（不分大小写、忽略空格），返回 (关键词, 含这个词的那行字)，没命中返回 (None, None)"""
     for kw in keywords:
@@ -612,9 +617,9 @@ def settle_coupon(state):
     bkw, bline = match_keywords(COUPON_BLACKLIST, state.ad_texts)
     if bkw:
         if coupon["sent"]:
-            print(f"🎫 画面上后来出现黑名单「{bkw}」（{bline}），通知已经发过了")
+            print(f"🎫 后来命中黑名单：{hit_text(bkw, bline)}，折扣券通知已经发过了")
         else:
-            print(f"🎫 画面上出现黑名单「{bkw}」（{bline}），这张折扣券不通知")
+            print(f"🎫 命中黑名单：{hit_text(bkw, bline)}，这张折扣券不通知")
         state.coupon_done = True
         return
     kw, line = match_keywords(COUPON_WHITELIST, state.ad_texts)
@@ -638,7 +643,7 @@ def settle_coupon(state):
     if coupon["coins"]:
         lines.append(f"首单返：{coupon['coins']}金币")
     lines.append(f"时间：{coupon['time']:%Y-%m-%d %H:%M:%S}，{state.progress_text()}")
-    print(f"🎫 {'命中白名单「' + kw + '」，发白名单通知' if kw else '发折扣券通知'}")
+    print(f"🎫 {'命中白名单：' + hit_text(kw, line) + '，发白名单通知' if kw else '发折扣券通知'}")
     notify("\n".join(lines), coupon["shot"])
 
 
@@ -659,7 +664,7 @@ def tap_feedback(screen, items, state):
     if not hits:
         return False
     if not state.feedback_tries:
-        print(f"🚫 画面上出现黑名单「{kw}」（{line}），点「反馈」→「不感兴趣」")
+        print(f"🚫 命中黑名单：{hit_text(kw, line)}，点「反馈」→「不感兴趣」")
     score, cx, cy, text, _ = hits[0]
     if tap(screen, "反馈", text, score, int(cx), int(cy), [c[:4] for c in hits]):
         state.feedback_tries += 1
@@ -681,7 +686,8 @@ def handle_feedback_menu(screen, data, state):
         score, cx, cy, text, _ = data[0]
         if tap(screen, "不感兴趣", text, score, int(cx), int(cy), [c[:4] for c in data]):
             state.feedback_done = True
-            print("🚫 已点「不感兴趣」，接着看广告")
+            kw, line = match_keywords(COUPON_BLACKLIST, state.ad_texts)
+            print(f"🚫 已点「不感兴趣」（{hit_text(kw, line)}），接着看广告")
         return CLICK_COOLDOWN
     # 不是脚本点开的（人点开后没管，或者误触），按返回键关掉菜单，接着看广告
     print("· 反馈菜单不是脚本点开的，按返回键关掉")
