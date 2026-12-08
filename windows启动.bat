@@ -15,8 +15,8 @@ set "choice="
 set "script="
 set /p choice=请输入 1、2 或 3，然后回车: 
 if "%choice%"=="1" set "script=qishui_script.py"
-if "%choice%"=="2" set "script=douyin_store\script_activity.py"
-if "%choice%"=="3" set "script=douyin_store\script_red.py"
+if "%choice%"=="2" set "script=douyin_store\ad.py"
+if "%choice%"=="3" set "script=douyin_store\red.py"
 if not defined script (
     echo 输入有误，请输入 1、2 或 3
     goto menu

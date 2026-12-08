@@ -6,7 +6,7 @@ from store_common import in_roi, normalize_text, tap
 
 # 抖音商城看广告领金币 · 线二：金币购物抵钱 → 做任务赚金币 → 天天拆红包
 # 启动时停在「做任务赚金币」弹层、拆红包页或者广告页都行，拆满 10 个就停
-# 离线调试：python script_red.py --dry 截图1.png 截图2.png（只打印页面判断，不点击）
+# 离线调试：python red.py --dry 截图1.png 截图2.png（只打印页面判断，不点击）
 
 # ================== 配置区 ==================
 # 天天拆红包每天的个数

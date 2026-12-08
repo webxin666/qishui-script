@@ -53,10 +53,10 @@ Windows 双击 `windows启动.bat`、Mac 运行 `python3 run`，选 2 看广告�
 
 ```bash
 # Windows
-python douyin_store\script_activity.py
-python douyin_store\script_red.py
+python douyin_store\ad.py
+python douyin_store\red.py
 
 # Mac
-python3 douyin_store/script_activity.py
-python3 douyin_store/script_red.py
+python3 douyin_store/ad.py
+python3 douyin_store/red.py
 ```

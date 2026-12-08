@@ -8,8 +8,8 @@ import sys
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = {
     "1": ("汽水音乐  看广告领 VIP", "qishui_script.py"),
-    "2": ("抖音商城  看广告视频", os.path.join("douyin_store", "script_activity.py")),
-    "3": ("抖音商城  天天拆红包", os.path.join("douyin_store", "script_red.py")),
+    "2": ("抖音商城  看广告视频", os.path.join("douyin_store", "ad.py")),
+    "3": ("抖音商城  天天拆红包", os.path.join("douyin_store", "red.py")),
 }
 
 
