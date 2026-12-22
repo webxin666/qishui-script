@@ -56,6 +56,8 @@ TARGET_ROI = {
 STRICT_TARGETS = {"领取成功", "继续领奖励", "继续观看", "坚持退出", "反馈", "不感兴趣"}
 # 广告画面上出现黑名单的词就点「反馈」→「不感兴趣」；点了这么多次「反馈」都没弹出菜单，这个广告就不点了
 FEEDBACK_TRIES = 3
+# 点完「反馈」连着截图等菜单弹出来，最多等这么多秒；等不到就交回主循环按普通页面处理
+FEEDBACK_MENU_WAIT = 3.0
 # 任务列表里按钮和任务标题算同一行的高度容差（相对屏幕高度）
 ROW_TOL = 0.03
 # 新广告开始后这么多秒内认出的「领取成功」，当成上一个广告还没消失的残影，不计数也不点
@@ -105,6 +107,7 @@ paused_until = {}   # target -> 恢复点击的时间戳
 LIVE_TARGET = "直播间×"
 live_close_tries = 0  # 连续尝试退出直播间的次数
 DRY_RUN = False       # --dry 时只打印要点哪里，不真点
+OFFLINE = False       # --dry 认本地截图时为 True：没连手机，不能自己再截图
 
 COMMON_PAGE_NAMES = {
     "live_prompt": "进直播间提示",
@@ -668,8 +671,26 @@ def tap_feedback(screen, items, state):
     score, cx, cy, text, _ = hits[0]
     if tap(screen, "反馈", text, score, int(cx), int(cy), [c[:4] for c in hits]):
         state.feedback_tries += 1
+        tap_not_interested_fast(state)
         return True
     return False
+
+
+def tap_not_interested_fast(state):
+    """点完「反馈」马上连着截图，菜单一弹出来就点「不感兴趣」，不等主循环下一轮。
+    菜单在屏幕上部（实测「不感兴趣」在纵向 14%~18%），只认上半屏，OCR 快一倍"""
+    if OFFLINE:
+        return
+    end = time.time() + FEEDBACK_MENU_WAIT
+    while time.time() < end and not state.feedback_done:
+        time.sleep(0.3)  # 菜单弹出有个动画
+        screen = screenshot()
+        if screen is None:
+            continue
+        sh, sw = screen.shape[:2]
+        page = detect_feedback_menu(run_ocr(screen[: sh // 2]), sw, sh)
+        if page:
+            handle_feedback_menu(screen, page[1], state)
 
 
 def detect_feedback_menu(items, sw, sh):
@@ -1083,8 +1104,8 @@ def run(title, detect_page, handle, state, page_names):
 
 def dry_run(paths, detect_page, handle, make_state, page_names):
     """离线认截图：只打印每张图认成什么页面、会点哪里，不连手机"""
-    global DRY_RUN
-    DRY_RUN = True
+    global DRY_RUN, OFFLINE
+    DRY_RUN = OFFLINE = True
     for p in paths:
         screen = cv2.imdecode(np.fromfile(p, np.uint8), cv2.IMREAD_COLOR)
         if screen is None:
